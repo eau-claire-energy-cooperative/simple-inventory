@@ -19,7 +19,7 @@
     C:\PS>inventory_updater.ps1 -Url http://localhost/inventory -ApiAuthKey key -CheckApplications False
 .NOTES
     Author: Rob Weber
-    Version: 2.3
+    Version: 2.4
 #>
 param(
 [Parameter(Mandatory=$true,Position=0)][ValidateNotNullOrEmpty()][string]$Url, 
@@ -32,7 +32,7 @@ param(
 )
 
 # current script version
-$scriptVersion = [version]"2.3"
+$scriptVersion = [version]"2.4"
 
 #lowest powershell version this script will support
 $minPowerShellVersion = 5
@@ -354,9 +354,17 @@ foreach ($disk in $disks.GetEnumerator()){
 if(evalBool($CheckApplications))
 {
 	#get all 32 and 64 bit applications
-	$allProgram = @()
-	$allPrograms += $(Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Select-Object DisplayName, DisplayVersion)
-	$allPrograms += $(Get-ItemProperty HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | Select-Object DisplayName, DisplayVersion)
+	$uninstallPaths = @(
+    'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+	)
+	
+	# get apps for each path
+	$allPrograms = Get-ItemProperty $uninstallPaths -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName } |
+      Select-Object DisplayName, DisplayVersion,
+        @{ Name = 'Scope'; Expression = { if ($_.PSPath -like '*HKEY_CURRENT_USER*') { 'user' } else { 'machine' } } } |
+    Sort-Object DisplayName, DisplayVersion, Scope -Unique
 	
 	web-log -Message "Found $($allPrograms.count) applications on [$ComputerName](device:$ComputerId)" | out-null
 	
@@ -373,7 +381,7 @@ if(evalBool($CheckApplications))
 		if($program.DisplayName -ne $null)
 		{
 			# add to the array, trim out any non-ascii characters
-			$index = $appData.Add(@{application = ($program.DisplayName -replace '[^\u0000-\u007F]', ''); version = $program.DisplayVersion})
+			$index = $appData.Add(@{application = ($program.DisplayName -replace '[^\u0000-\u007F]', ''); version = $program.DisplayVersion; scope =$program.Scope})
 		}
 	}
 
