@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 
 - added page `/admin/email_queue` to quickly see the contents of the email queue
+- new database field `scope` for the Applications table
+- allow setting scope upon application creation (UI and API), API sets _machine_ by default if missing
+- `inventory_updater.ps1` script sends install scope for applications
+
+### Changed
+
+- Show Application install scope where relevant in the UI
 
 ### Fixed
 
