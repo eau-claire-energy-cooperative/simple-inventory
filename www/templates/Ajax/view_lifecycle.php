@@ -51,7 +51,8 @@
             <div class="col mr-2">
               <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Application Info</div>
               <div class="h6 mb-0 font-weight-bold text-gray-800">
-                <p><?= $this->Html->link("Total Versions",'/applications?q=' . $application['name']) ?>: <?= $total_versions ?>
+                <p>Scope: <?= ucfirst($application['scope']) ?><br />
+                <?= $this->Html->link("Total Versions",'/applications?q=' . $application['name']) ?>: <?= $total_versions ?>
                 <?php if($highest_version != $application['version']): ?> <span class="badge badge-warning">Newer Available</span><?php endif ?><br />
                 Install Counts:
                 <ul>

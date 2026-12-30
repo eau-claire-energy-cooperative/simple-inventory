@@ -254,6 +254,9 @@ function showOriginal(id, text){
           ?>
           <td class="<?= $row_class ?>">
             <?= $this->Html->link( $post['full_name'], '/search/searchApplication/' . $post['id']); ?>
+            <?php if($post['scope'] == 'user'): ?>
+              <i class="mdi mdi-account icon-inline"></i>
+            <?php endif ?>
           </td>
           <td width="20%" class="<?= $row_class ?>" align="right">
             <?php if(key_exists($post['id'], $lifecycles)): ?>

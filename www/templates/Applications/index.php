@@ -69,6 +69,7 @@
       <thead>
         <th>Application Name</th>
         <th>Version</th>
+        <th>Scope</th>
         <th>Devices</th>
         <th></th>
       </thead>
@@ -77,6 +78,7 @@
           <tr>
             <td><?= $post['name'] ?></td>
             <td><?= $post['version'] ?></td>
+            <td><?= ucfirst($post['scope']) ?></td>
             <td><?= $this->Html->link(count($post['computer']), '/search/searchApplication/' . $post['id']) ?></td>
             <td width="20%" align="right">
               <?php if(isset($post['lifecycle'])): ?>
