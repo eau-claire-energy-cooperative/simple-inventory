@@ -426,5 +426,5 @@ return [
         'defaults' => 'php',
     ],
     'Version' => "7.6",
-    'PS_Version' => "2.3",
+    'PS_Version' => "2.4",
 ];
