@@ -105,9 +105,18 @@ class ApiController extends AppController {
       // go through an array of applications and attempt to add each one
       $Application = $this->fetchTable('Application');
       foreach($this->request->getData('applications') as $newApp){
-        //lookup this application
+
+        // check that scope is properly set
+        $install_scope = 'machine';
+        if(array_key_exists('scope', $newApp) && in_array($newApp['scope'], ['machine', 'user']))
+        {
+          $install_scope = $newApp['scope'];  // set to machine if missing or wrong
+        }
+
+        // lookup this application
         $application = $Application->find('all', ['conditions'=>['Application.name'=>$newApp['application'],
-                                                                 'Application.version'=>$newApp['version']]])->first();
+                                                                 'Application.version'=>$newApp['version'],
+                                                                 'Application.scope'=>$install_scope]])->first();
 
         if($application == null)
         {
@@ -115,6 +124,7 @@ class ApiController extends AppController {
           $application = $Application->newEmptyEntity();
           $application->name = $newApp['application'];
           $application->version = $newApp['version'];
+          $application->scope = $install_scope;
           $Application->save($application);
 
         }
